@@ -31,5 +31,3 @@ The first run needs internet access to obtain the specified toolchain and depend
 The [recorded replay](Replay.log) used the local mode and checked 1,979 declarations over the imported Mathlib environment. Each target depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`. To inspect the definitions after building, run `lake env bash -c 'LEAN_PATH="$PWD:$LEAN_PATH" lean Inspect.lean'` in the Lake project, or `LEAN_PATH="$PWD:$LEAN_PATH" lean Inspect.lean` in an existing local environment.
 
 Lean checks the formal statements. Readers can compare the definitions and quantifiers with the announced results. Some proofs follow different arguments from the working draft, including a direct proof of the tree estimate.
-
-To check the downloaded files before rebuilding, run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. A rebuild regenerates the logs.

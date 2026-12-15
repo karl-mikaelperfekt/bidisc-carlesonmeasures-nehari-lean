@@ -1,0 +1,294 @@
+@[reducible] def Review.D : Set (ℂ × ℂ) :=
+{p : ℂ × ℂ | ‖p.1‖ < 1 ∧ ‖p.2‖ < 1}
+@[reducible] def Review.Torus : Type :=
+Bool → UnitAddCircle
+def Review.hardy : ℕ → (ℂ × ℂ → ℂ) → ℝ → Prop :=
+fun (q : ℕ) (g : ℂ × ℂ → ℂ) (M : ℝ) =>
+  DifferentiableOn ℂ g Review.D ∧
+    0 ≤ M ∧
+      ∀ r ∈ Set.Ioo 0 1,
+        ∫ (t : Review.Torus), ‖g (↑r * ↑(AddCircle.toCircle (t true)), ↑r * ↑(AddCircle.toCircle (t false)))‖ ^ q ≤
+          M ^ q
+def Review.harmonic : (ℂ → ℝ) → Prop :=
+fun (u : ℂ → ℝ) => ∃ (g : ℂ → ℂ), DifferentiableOn ℂ g {z : ℂ | ‖z‖ < 1} ∧ ∀ (z : ℂ), ‖z‖ < 1 → u z = (g z).re
+def V34.harmonicTwo : (ℂ × ℂ → ℝ) → Prop :=
+fun (u : ℂ × ℂ → ℝ) =>
+  ContinuousOn u Review.D ∧
+    (∀ (w : ℂ), ‖w‖ < 1 → Review.harmonic fun (z : ℂ) => u (z, w)) ∧
+      (∀ (z : ℂ), ‖z‖ < 1 → Review.harmonic fun (w : ℂ) => u (z, w)) ∧
+        ∃ (B : ℝ),
+          ∀ r ∈ Set.Ioo 0 1,
+            ∫ (t : Review.Torus), ‖u (↑r * ↑(AddCircle.toCircle (t true)), ↑r * ↑(AddCircle.toCircle (t false)))‖ ^ 2 ≤
+              B
+def Review.productSpace : Set (ℂ × ℂ → ℂ) :=
+{F : ℂ × ℂ → ℂ |
+  ∃ (g : ℕ → ℂ × ℂ → ℂ) (h : ℕ → ℂ × ℂ → ℂ) (A : ℕ → ℝ) (B : ℕ → ℝ),
+    (∀ (k : ℕ), Review.hardy 2 (g k) (A k) ∧ Review.hardy 2 (h k) (B k)) ∧
+      (Summable fun (k : ℕ) => A k * B k) ∧
+        ∀ z ∈ Review.D, Filter.Tendsto (fun (n : ℕ) => ∑ k ∈ Finset.range n, g k z * h k z) Filter.atTop (nhds (F z))}
+V34.main_embedding :
+  ∃ (ν : MeasureTheory.Measure Review.Disk2) (G : ℂ × ℂ → ℂ) (u : ℂ × ℂ → ℝ),
+    MeasureTheory.IsProbabilityMeasure ν ∧
+      (∀ (g : ℂ × ℂ → ℂ) (A : ℝ),
+          Review.hardy 2 g A → ∫⁻ (z : Review.Disk2), ‖g ↑z‖ₑ ^ 2 ∂ν ≤ ENNReal.ofReal (5532 * A ^ 2)) ∧
+        (∃ (M : ℝ), Review.hardy 1 G M) ∧
+          V34.harmonicTwo u ∧
+            ∫⁻ (z : Review.Disk2), ‖G ↑z‖ₑ ∂ν = ⊤ ∧
+              ∫⁻ (z : Review.Disk2), ‖u ↑z‖ₑ ^ 2 ∂ν = ⊤ ∧
+                G ∉ Review.productSpace ∧
+                  ∀ (C : ℝ),
+                    0 < C →
+                      ∃ (U : Set Review.Torus),
+                        IsOpen U ∧
+                          ENNReal.ofReal C * MeasureTheory.volume U <
+                            ν {z : Review.Disk2 | ↑z ∈ Bidisc.Merged.carlesonTent U}
+V34.weak_factorization : ∃ (G : ℂ × ℂ → ℂ), (∃ (M : ℝ), Review.hardy 1 G M) ∧ G ∉ Review.productSpace
+def Review.analytic : (r : ENNReal) → [inst : Fact (1 ≤ r)] → Submodule ℂ ↥(Review.Boundary r) :=
+fun (r : ENNReal) [Fact (1 ≤ r)] =>
+  (Submodule.span ℂ
+      (Set.range fun (p : ℕ × ℕ) =>
+        UnitAddTorus.mFourierLp r fun (b : Bool) => if b = true then ↑p.1 else ↑p.2)).topologicalClosure
+def Review.value : {r : ENNReal} → ↥(Review.Boundary r) → Review.Disk2 → ℂ :=
+fun {r : ENNReal} (f : ↥(Review.Boundary r)) (p : Review.Disk2) =>
+  ∫ (t : Review.Torus),
+    (1 - (↑p).1 * (starRingEnd ℂ) ↑(AddCircle.toCircle (t true)))⁻¹ *
+        (1 - (↑p).2 * (starRingEnd ℂ) ↑(AddCircle.toCircle (t false)))⁻¹ *
+      ↑↑f t
+Review.two : Bidisc.Analytic.H2sub = Review.analytic 2
+Review.agreement (f : Bidisc.Analytic.H2) (p : Review.Disk2) : Bidisc.Analytic.evalTwo f p = Review.value (↑f) p
+def Bidisc.Analytic.H2sub : Submodule ℂ ↥Bidisc.Analytic.Lsq :=
+Bidisc.Analytic.spanP.topologicalClosure
+def Bidisc.Analytic.polynomial : ℕ → (ℕ → ℕ → ℂ) → Bidisc.Analytic.H2 :=
+fun (m : ℕ) (c : ℕ → ℕ → ℂ) =>
+  Bidisc.poly (Bidisc.Analytic.axis true) (Bidisc.Analytic.axis false) (Bidisc.Analytic.basis 0 0) (Finset.range m)
+    (Finset.range m) c
+Bidisc.Analytic.finite_basis (i j : ℕ) : Bidisc.Analytic.basis i j ∈ Bidisc.Analytic.finitePoly
+Bidisc.Analytic.finite_dense (x : Bidisc.Analytic.H2) : x ∈ closure ↑Bidisc.Analytic.finitePoly
+def Bidisc.Analytic.finitePoly : Submodule ℂ Bidisc.Analytic.H2 :=
+{
+  carrier :=
+    {x : Bidisc.Analytic.H2 | ∀ᶠ (m : ℕ) in Filter.atTop, ∃ (c : ℕ → ℕ → ℂ), x = Bidisc.Analytic.polynomial m c},
+  add_mem' := @Bidisc.Analytic.finitePoly._proof_46, zero_mem' := Bidisc.Analytic.finitePoly._proof_47,
+  smul_mem' := Bidisc.Analytic.finitePoly._proof_48 }
+def Bidisc.Analytic.onT : Bidisc.Analytic.H2 → Bidisc.Angles.Pair → ℂ :=
+fun (f : Bidisc.Analytic.H2) (x : Bidisc.Angles.Pair) => ↑↑↑f x
+def Bidisc.Merged.HankelBound : Bidisc.Analytic.H2 → Prop :=
+fun (b : Bidisc.Analytic.H2) =>
+  ∃ (C : ℝ),
+    ∀ f ∈ Bidisc.Analytic.finitePoly,
+      ∀ (g : Bidisc.Analytic.H2),
+        ‖∫ (t : Bidisc.Angles.Pair),
+              Bidisc.Analytic.onT f t * Bidisc.Analytic.onT g t * (starRingEnd ℂ) (Bidisc.Analytic.onT b t)‖ ≤
+          C * ‖f‖ * ‖g‖
+Bidisc.Merged.nehari_projection :
+  ∃ (b : Bidisc.Analytic.H2),
+    Bidisc.Merged.HankelBound b ∧
+      ∀ (φ : ↥Bidisc.Analytic.Lsq),
+        (∃ (M : ℝ), ∀ᵐ (t : Bidisc.Angles.Pair), ‖↑↑φ t‖ ≤ M) → b ≠ Bidisc.Analytic.H2sub.orthogonalProjection φ
+def Bidisc.Merged.inArc : UnitAddCircle → ℝ → UnitAddCircle → Prop :=
+fun (x : UnitAddCircle) (l : ℝ) (t : UnitAddCircle) => ∃ (a : ℝ), |a| ≤ l / 2 ∧ t = x + ↑a
+def Bidisc.Merged.inSquare : UnitAddCircle → ℝ → ℂ → Prop :=
+fun (x : UnitAddCircle) (l : ℝ) (z : ℂ) =>
+  ∃ (t : UnitAddCircle), Bidisc.Merged.inArc x l t ∧ ∃ r ∈ Set.Ico (1 - l) 1, z = ↑r * Bidisc.Angles.phase t
+def Bidisc.Merged.carlesonTent : Set Bidisc.Angles.Pair → Set (ℂ × ℂ) :=
+fun (U : Set Bidisc.Angles.Pair) =>
+  {p : ℂ × ℂ |
+    ∃ (x : UnitAddCircle) (y : UnitAddCircle) (l : ℝ) (m : ℝ),
+      l ∈ Set.Ioc 0 1 ∧
+        m ∈ Set.Ioc 0 1 ∧
+          (∀ (s t : UnitAddCircle),
+              Bidisc.Merged.inArc x l s → Bidisc.Merged.inArc y m t → Bidisc.Radial.axes s t ∈ U) ∧
+            Bidisc.Merged.inSquare x l p.1 ∧ Bidisc.Merged.inSquare y m p.2}
+def Bidisc.Merged.poisson : Bidisc.Analytic.H2 → ℂ × ℂ → ℂ :=
+fun (b : Bidisc.Analytic.H2) (p : ℂ × ℂ) =>
+  ∫ (t : Bidisc.Angles.Pair), ↑(Bidisc.Radial.P p.1 (t true) * Bidisc.Radial.P p.2 (t false)) * Bidisc.Analytic.onT b t
+Bidisc.Merged.poisson_kernel_eq {a : ℂ} (ha : ‖a‖ < 1) (t : UnitAddCircle) :
+  Bidisc.Radial.P a t = (1 - ‖a‖ ^ 2) / ‖Bidisc.Angles.phase t - a‖ ^ 2
+Bidisc.Merged.poisson_extension (b : Bidisc.Analytic.H2) (p : Bidisc.Angles.Bidisk) :
+  Bidisc.Merged.poisson b ↑p = Bidisc.Radial.extension (Bidisc.Analytic.inject b) ↑p
+def Bidisc.Merged.realMixed : (ℂ × ℂ → ℂ) → ℂ × ℂ → ℂ → ℂ → ℂ :=
+fun (F : ℂ × ℂ → ℂ) (p : ℂ × ℂ) (u v : ℂ) =>
+  deriv (fun (s : ℝ) => deriv (fun (t : ℝ) => F (p.1 + s • u, p.2 + t • v)) 0) 0
+def Bidisc.Merged.mixedGradientSq : (ℂ × ℂ → ℂ) → ℂ × ℂ → ℝ :=
+fun (F : ℂ × ℂ → ℂ) (p : ℂ × ℂ) =>
+  ‖Bidisc.Merged.realMixed F p 1 1‖ ^ 2 + ‖Bidisc.Merged.realMixed F p 1 Complex.I‖ ^ 2 +
+      ‖Bidisc.Merged.realMixed F p Complex.I 1‖ ^ 2 +
+    ‖Bidisc.Merged.realMixed F p Complex.I Complex.I‖ ^ 2
+def Bidisc.Merged.gradientEnergy : Bidisc.Analytic.H2 → Set Bidisc.Angles.Pair → ENNReal :=
+fun (b : Bidisc.Analytic.H2) (U : Set Bidisc.Angles.Pair) =>
+  ∫⁻ (p : ℂ × ℂ) in Bidisc.Merged.carlesonTent U,
+    ENNReal.ofReal (Bidisc.Merged.mixedGradientSq (Bidisc.Merged.poisson b) p * (1 - ‖p.1‖ ^ 2) * (1 - ‖p.2‖ ^ 2))
+def Bidisc.Merged.GradientBMO : Bidisc.Analytic.H2 → Prop :=
+fun (b : Bidisc.Analytic.H2) =>
+  ∃ (C : ℝ),
+    ∀ (U : Set Bidisc.Angles.Pair),
+      IsOpen U → Bidisc.Merged.gradientEnergy b U ≤ ENNReal.ofReal C * MeasureTheory.volume U
+Bidisc.Merged.gradientEnergy_eq (b : Bidisc.Analytic.H2) (U : Set Bidisc.Angles.Pair) :
+  Bidisc.Merged.gradientEnergy b U = 4 * Bidisc.Merged.productEnergy b U
+Bidisc.Merged.hankel_not_bmo : ∃ (b : Bidisc.Analytic.H2), Bidisc.Merged.HankelBound b ∧ ¬Bidisc.Merged.GradientBMO b
+def Quilt.paths : ℕ → Finset (List Bool) :=
+fun (x : ℕ) =>
+  Nat.brecOn x fun (x : ℕ) (f : Nat.below x) =>
+    (match (motive := (x : ℕ) → Nat.below x → Finset (List Bool)) x with
+      | 0 => fun (x : Nat.below 0) => {[]}
+      | k.succ => fun (x : Nat.below k.succ) => Finset.image (List.cons false) x.1 ∪ Finset.image (List.cons true) x.1)
+      f
+def Quilt.rank : Bool → ℕ → List Bool → ℕ :=
+fun (first : Bool) (x : ℕ) (x_1 : List Bool) =>
+  Nat.brecOn (motive := fun (x : ℕ) => List Bool → ℕ) x
+    (fun (x : ℕ) (f : Nat.below (motive := fun (x : ℕ) => List Bool → ℕ) x) (x_2 : List Bool) =>
+      (match (motive := (x : ℕ) → List Bool → Nat.below (motive := fun (x : ℕ) => List Bool → ℕ) x → ℕ) x, x_2 with
+        | 0, x => fun (x : Nat.below (motive := fun (x : ℕ) => List Bool → ℕ) 0) => 0
+        | n.succ, [] => fun (x : Nat.below (motive := fun (x : ℕ) => List Bool → ℕ) n.succ) => 0
+        | n.succ, d :: p => fun (x : Nat.below (motive := fun (x : ℕ) => List Bool → ℕ) n.succ) =>
+          (1 + if d = first then 0 else Quilt.size n) + x.1 p)
+        f)
+    x_1
+def Quilt.leaf : ℕ → List Bool → Quilt.Pair :=
+fun (n : ℕ) (p : List Bool) (d : Bool) => Quilt.rank d (n + 1) (p ++ [false])
+def Quilt.side : ℕ → ℕ → ℕ → Set ℝ :=
+fun (N k i : ℕ) => Set.Ico (↑i / ↑N ^ k) ((↑i + 1) / ↑N ^ k)
+def Quilt.box : ℕ → Quilt.Pair → ℕ × ℕ → Set (ℝ × ℝ) :=
+fun (N : ℕ) (k : Quilt.Pair) (z : ℕ × ℕ) => Quilt.side N (k false) z.1 ×ˢ Quilt.side N (k true) z.2
+def Quilt.cells : ℕ → Quilt.Pair → Finset (ℕ × ℕ) :=
+fun (N : ℕ) (k : Quilt.Pair) => Finset.range (N ^ k false) ×ˢ Finset.range (N ^ k true)
+def Quilt.area : ℕ → Quilt.Pair → ℝ :=
+fun (N : ℕ) (k : Quilt.Pair) => (↑N ^ k false * ↑N ^ k true)⁻¹
+def Quilt.diracFamily : (N : ℕ) →
+  ℕ → [inst : NeZero N] → (List Bool → Finset (ℕ × ℕ)) → MeasureTheory.Measure Bidisc.Angles.Bidisk :=
+fun (N n : ℕ) [NeZero N] (s : List Bool → Finset (ℕ × ℕ)) =>
+  ∑ p ∈ Quilt.paths n,
+    ∑ k ∈ s p,
+      ENNReal.ofReal (Quilt.area N (Quilt.leaf n p)) • MeasureTheory.Measure.dirac (Bidisc.Sampling.sample ⋯ ⋯ k)
+def Bidisc.Sampling.center : ℕ → ℕ → UnitAddCircle :=
+fun (s k : ℕ) => ↑((↑k + 1 / 2) / ↑s)
+def Bidisc.Sampling.radius : ℕ → ℝ :=
+fun (s : ℕ) => √(1 - (↑s)⁻¹)
+def Bidisc.Sampling.sample : {s t : ℕ} → 0 < s → 0 < t → ℕ × ℕ → Bidisc.Angles.Bidisk :=
+fun {s t : ℕ} (hs : 0 < s) (ht : 0 < t) (k : ℕ × ℕ) =>
+  ⟨(↑(Bidisc.Sampling.radius s) * (fourier 1) (Bidisc.Sampling.center s k.1),
+      ↑(Bidisc.Sampling.radius t) * (fourier 1) (Bidisc.Sampling.center t k.2)),
+    ⋯⟩
+Quilt.dyadic_box (m : ℕ) (b : Quilt.Pair) (k : ℕ × ℕ) : Quilt.box (2 ^ m) b k = Quilt.box 2 (Quilt.depths m b) k
+Quilt.packed_iff_boxes (m n : ℕ) (s : List Bool → Finset (ℕ × ℕ)) :
+  Quilt.packed m n s ↔
+    ∀ (a : Quilt.Pair) (z : ℕ × ℕ),
+      ∑ p ∈ Quilt.paths n,
+          ∑ k ∈ {k ∈ s p | Quilt.box (2 ^ m) (Quilt.leaf n p) k ⊆ Quilt.box 2 a z},
+            MeasureTheory.volume.real (Quilt.box (2 ^ m) (Quilt.leaf n p) k) ≤
+        MeasureTheory.volume.real (Quilt.box 2 a z)
+V34.dyadic_family (n : ℕ) :
+  ∃ (m : ℕ) (_ : 8 ≤ 2 ^ m) (s : List Bool → Finset (ℕ × ℕ)),
+    (∀ p ∈ Quilt.paths n, s p ⊆ Quilt.cells (2 ^ m) (Quilt.leaf n p)) ∧
+      Set.InjOn (fun (q : List Bool × ℕ × ℕ) => Quilt.box (2 ^ m) (Quilt.leaf n q.1) q.2)
+          {q : List Bool × ℕ × ℕ | q.1 ∈ Quilt.paths n} ∧
+        (∀ p ∈ Quilt.paths n,
+            ∀ k ∈ s p,
+              MeasureTheory.volume.real (Quilt.box (2 ^ m) (Quilt.leaf n p) k) =
+                (↑(2 ^ m) ^ (Quilt.size (n + 1) + n))⁻¹) ∧
+          ∑ p ∈ Quilt.paths n, ∑ k ∈ s p, MeasureTheory.volume.real (Quilt.box (2 ^ m) (Quilt.leaf n p) k) = 1 ∧
+            (∀ (a : Quilt.Pair) (z : ℕ × ℕ),
+                ∑ p ∈ Quilt.paths n,
+                    ∑ k ∈ {k ∈ s p | Quilt.box (2 ^ m) (Quilt.leaf n p) k ⊆ Quilt.box 2 a z},
+                      MeasureTheory.volume.real (Quilt.box (2 ^ m) (Quilt.leaf n p) k) ≤
+                  MeasureTheory.volume.real (Quilt.box 2 a z)) ∧
+              MeasureTheory.volume.real (⋃ p ∈ Quilt.paths n, ⋃ z ∈ s p, Quilt.box (2 ^ m) (Quilt.leaf n p) z) ≤
+                  4 / (↑n + 4) ∧
+                MeasureTheory.IsProbabilityMeasure (Quilt.diracFamily (2 ^ m) n s) ∧
+                  (∀ (g : ℂ × ℂ → ℂ) (A : ℝ),
+                      Review.hardy 2 g A →
+                        ∫⁻ (z : Bidisc.Angles.Bidisk), ENNReal.ofReal (‖g ↑z‖ ^ 2) ∂Quilt.diracFamily (2 ^ m) n s ≤
+                          ENNReal.ofReal (8608 * A ^ 2)) ∧
+                    ∃ (U : Set Bidisc.Angles.Pair),
+                      IsOpen U ∧
+                        MeasureTheory.volume U ≤ ENNReal.ofReal (5 / (↑n + 4)) ∧
+                          (Quilt.diracFamily (2 ^ m) n s)
+                              {p : Bidisc.Angles.Bidisk | ↑p ∈ Bidisc.Merged.carlesonTent U} =
+                            1
+def Bidisc.Angles.strips : ℕ → ℕ → ℝ → Set Bidisc.Angles.Pair :=
+fun (n N : ℕ) (δ : ℝ) =>
+  {x : Bidisc.Angles.Pair |
+    ∃ k < n,
+      ‖Bidisc.Angles.B n N (Bidisc.Angles.phase (x true)) k -
+            Bidisc.Angles.B n N (Bidisc.Angles.phase (x false)) (n - 1 - k)‖ <
+        δ}
+def Bidisc.Angles.B : ℕ → ℕ → ℂ → ℕ → ℂ :=
+fun (n N : ℕ) (z : ℂ) (x : ℕ) =>
+  Nat.brecOn x fun (x : ℕ) (f : Nat.below x) =>
+    (match (motive := (x : ℕ) → Nat.below x → ℂ) x with
+      | 0 => fun (x : Nat.below 0) => z
+      | k.succ => fun (x : Nat.below k.succ) => x.1 * Bidisc.Angles.mob (Bidisc.radius n) (z ^ N ^ (k + 1)))
+      f
+def Bidisc.Angles.K : ℕ → ℂ → ℂ → ℂ :=
+fun (n : ℕ) (z w : ℂ) => (↑n)⁻¹ * ∑ i ∈ Finset.range n, z ^ i * w ^ (n - 1 - i)
+def Bidisc.Merged.rectangularSum : ℕ → ℕ → (ℕ → ℕ → ℂ) → Bidisc.Angles.Pair → ℂ :=
+fun (s t : ℕ) (c : ℕ → ℕ → ℂ) (x : Bidisc.Angles.Pair) =>
+  ∑ i ∈ Finset.range s,
+    ∑ j ∈ Finset.range t, c i j * (Bidisc.Angles.phase (x true) ^ i * Bidisc.Angles.phase (x false) ^ j)
+Bidisc.Merged.strip_limsup {n : ℕ} (hn : 0 < n) {δ : ℝ} (hd : 0 < δ) (hd' : δ < 1) :
+  Filter.limsup (fun (N : ℕ) => MeasureTheory.volume.real (Bidisc.Angles.strips n N δ)) Filter.atTop ≤
+    (Real.log 2 + 1) / Real.log (2 / δ)
+Bidisc.Merged.boundary_square {n : ℕ} (hn : 0 < n) :
+  ∀ᶠ (N : ℕ) in Filter.atTop,
+    ∀ (f : Bidisc.Analytic.H2),
+      ∑ a ∈ Finset.Icc 1 n,
+          ∫ (x : Bidisc.Angles.Pair),
+            ‖Bidisc.Angles.K n (Bidisc.Angles.B n N (Bidisc.Angles.phase (x true)) (a - 1))
+                    (Bidisc.Angles.B n N (Bidisc.Angles.phase (x false)) (n - a)) *
+                  Bidisc.Merged.rectangularSum (N ^ a) (N ^ (n + 1 - a))
+                    (fun (i j : ℕ) => inner (Bidisc.Analytic.basis i j) f) x‖ ^
+              2 ≤
+        2760 * ‖f‖ ^ 2
+def Quilt.chosen : {N : ℕ} → [inst : NeZero N] → Quilt.Gate (Fin N) → ℕ → ℕ → List Bool → Finset (ℕ × ℕ) :=
+fun {N : ℕ} [NeZero N] (G : Quilt.Gate (Fin N)) (L n : ℕ) (p : List Bool) =>
+  Finset.image (Quilt.index (Quilt.leaf n p)) {w : Quilt.Sample N L | Quilt.success G n p w = 1}
+Quilt.selected_pack {L n m : ℕ} (hm : 0 < m) (H : Quilt.Gate (Fin (2 ^ m))) (h : Quilt.Inside L n 0) :
+  Quilt.packed m n (Quilt.chosen H L n)
+Quilt.selected_union {N L : ℕ} [NeZero N] {n : ℕ} (G : Quilt.Gate (Fin N)) (h : Quilt.Inside L n 0) (j : Quilt.Pair)
+  (hj : Quilt.valid L j) (he : ∀ p ∈ Quilt.paths n, Quilt.Fits (Quilt.leaf n p) j) :
+  Quilt.area N j *
+      ↑{z ∈ Quilt.cells N j | ∃ p ∈ Quilt.paths n, Quilt.parent N (Quilt.leaf n p) j z ∈ Quilt.chosen G L n p}.card ≤
+    4 / (↑n + 4)
+structure Bidisc.General.Family (n D : ℕ) : Type
+number of parameters: 2
+fields:
+  Bidisc.General.Family.p : Quilt.Ordered.Vertex n → UnitAddCircle → ℝ
+  Bidisc.General.Family.bounds : ∀ (v : Quilt.Ordered.Vertex n),
+      List.length ↑v < n → ∀ (t : UnitAddCircle), self.p v t ∈ Set.Icc 0 1
+  Bidisc.General.Family.mean : ∀ (v : Quilt.Ordered.Vertex n),
+      List.length ↑v < n → ∫ (t : UnitAddCircle), self.p v t = 1 / 2
+  Bidisc.General.Family.expand : ∀ (v : Quilt.Ordered.Vertex n),
+      List.length ↑v < n →
+        ∃ (c : ℤ → ℂ), ∀ (t : UnitAddCircle), ↑(self.p v t) = ∑ j ∈ Finset.Icc (-↑D) ↑D, c j * (fourier j) t
+constructor:
+  Bidisc.General.Family.mk {n D : ℕ} (p : Quilt.Ordered.Vertex n → UnitAddCircle → ℝ)
+    (bounds : ∀ (v : Quilt.Ordered.Vertex n), List.length ↑v < n → ∀ (t : UnitAddCircle), p v t ∈ Set.Icc 0 1)
+    (mean : ∀ (v : Quilt.Ordered.Vertex n), List.length ↑v < n → ∫ (t : UnitAddCircle), p v t = 1 / 2)
+    (expand :
+      ∀ (v : Quilt.Ordered.Vertex n),
+        List.length ↑v < n →
+          ∃ (c : ℤ → ℂ), ∀ (t : UnitAddCircle), ↑(p v t) = ∑ j ∈ Finset.Icc (-↑D) ↑D, c j * (fourier j) t) :
+    Bidisc.General.Family n D
+def Bidisc.Sampling.atShrink : {N : ℕ} →
+  {θ φ : ℝ} →
+    0 < N → θ ∈ Set.Icc (1 / 4) 2 → φ ∈ Set.Icc (1 / 4) 2 → ℕ → ℕ → Bidisc.Angles.Pair → Bidisc.Angles.Bidisk :=
+fun {N : ℕ} {θ φ : ℝ} (hN : 0 < N) (hθ : θ ∈ Set.Icc (1 / 4) 2) (hφ : φ ∈ Set.Icc (1 / 4) 2) (i j : ℕ)
+    (x : Bidisc.Angles.Pair) =>
+  ⟨(↑(Bidisc.Sampling.shrink N i θ) * Bidisc.Analytic.rot true x,
+      ↑(Bidisc.Sampling.shrink N j φ) * Bidisc.Analytic.rot false x),
+    ⋯⟩
+def Bidisc.Sampling.shrink : ℕ → ℕ → ℝ → ℝ :=
+fun (N i : ℕ) (θ : ℝ) => Bidisc.Angles.rho N i ^ θ
+Bidisc.Sampling.tree_estimate (n D : ℕ) :
+  ∀ᶠ (N : ℕ) in Filter.atTop,
+    ∀ (hN : 0 < N) (P : Bidisc.General.Family (n + 1) D) (θ φ : ℝ) (hθ : θ ∈ Set.Icc (1 / 4) 2)
+      (hφ : φ ∈ Set.Icc (1 / 4) 2) (F : Bidisc.Analytic.H2),
+      ∑ ℓ ∈ Quilt.paths (n + 1),
+          ∫ (z : Bidisc.Angles.Pair),
+            (∏ v ∈ Bidisc.Weights.anc (n + 1) ℓ,
+                  P.p v (N ^ Quilt.x (n + 1) ↑v • z true - N ^ Quilt.y (n + 1) ↑v • z false)) ^
+                2 *
+              ‖Bidisc.Analytic.evalTwo F
+                    (Bidisc.Sampling.atShrink hN hθ hφ (Quilt.x (n + 1) ℓ) (Quilt.y (n + 1) ℓ) z)‖ ^
+                2 ≤
+        544 * ‖F‖ ^ 2

@@ -1,0 +1,150 @@
+V34.main_embedding :
+  ∃ ν G u,
+    MeasureTheory.IsProbabilityMeasure ν ∧
+      (∀ (g : ℂ × ℂ → ℂ) (A : ℝ),
+          Review.hardy 2 g A → ∫⁻ (z : Review.Disk2), ‖g ↑z‖ₑ ^ 2 ∂ν ≤ ENNReal.ofReal (5532 * A ^ 2)) ∧
+        (∃ M, Review.hardy 1 G M) ∧
+          V34.harmonicTwo u ∧
+            ∫⁻ (z : Review.Disk2), ‖G ↑z‖ₑ ∂ν = ⊤ ∧
+              ∫⁻ (z : Review.Disk2), ‖u ↑z‖ₑ ^ 2 ∂ν = ⊤ ∧
+                G ∉ Review.productSpace ∧
+                  ∀ (C : ℝ),
+                    0 < C →
+                      ∃ U,
+                        IsOpen U ∧ ENNReal.ofReal C * MeasureTheory.volume U < ν {z | ↑z ∈ Bidisc.Merged.carlesonTent U}
+'V34.main_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bidisc.Merged.nehari_projection :
+  ∃ b,
+    Bidisc.Merged.HankelBound b ∧
+      ∀ (φ : ↥Bidisc.Analytic.Lsq),
+        (∃ M, ∀ᵐ (t : Bidisc.Angles.Pair), ‖↑↑φ t‖ ≤ M) → b ≠ Bidisc.Analytic.H2sub.orthogonalProjection φ
+'Bidisc.Merged.nehari_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bidisc.Merged.hankel_not_bmo : ∃ b, Bidisc.Merged.HankelBound b ∧ ¬Bidisc.Merged.GradientBMO b
+'Bidisc.Merged.hankel_not_bmo' depends on axioms: [propext, Classical.choice, Quot.sound]
+V34.weak_factorization : ∃ G, (∃ M, Review.hardy 1 G M) ∧ G ∉ Review.productSpace
+'V34.weak_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+V34.dyadic_family (n : ℕ) :
+  ∃ m,
+    ∃ (_ : 8 ≤ 2 ^ m),
+      ∃ s,
+        (∀ p ∈ Quilt.paths n, s p ⊆ Quilt.cells (2 ^ m) (Quilt.leaf n p)) ∧
+          Set.InjOn (fun q => Quilt.box (2 ^ m) (Quilt.leaf n q.1) q.2) {q | q.1 ∈ Quilt.paths n} ∧
+            (∀ p ∈ Quilt.paths n,
+                ∀ k ∈ s p,
+                  MeasureTheory.volume.real (Quilt.box (2 ^ m) (Quilt.leaf n p) k) =
+                    (↑(2 ^ m) ^ (Quilt.size (n + 1) + n))⁻¹) ∧
+              ∑ p ∈ Quilt.paths n, ∑ k ∈ s p, MeasureTheory.volume.real (Quilt.box (2 ^ m) (Quilt.leaf n p) k) = 1 ∧
+                (∀ (a : Quilt.Pair) (z : ℕ × ℕ),
+                    ∑ p ∈ Quilt.paths n,
+                        ∑ k ∈ {k ∈ s p | Quilt.box (2 ^ m) (Quilt.leaf n p) k ⊆ Quilt.box 2 a z},
+                          MeasureTheory.volume.real (Quilt.box (2 ^ m) (Quilt.leaf n p) k) ≤
+                      MeasureTheory.volume.real (Quilt.box 2 a z)) ∧
+                  MeasureTheory.volume.real (⋃ p ∈ Quilt.paths n, ⋃ z ∈ s p, Quilt.box (2 ^ m) (Quilt.leaf n p) z) ≤
+                      4 / (↑n + 4) ∧
+                    MeasureTheory.IsProbabilityMeasure (Quilt.diracFamily (2 ^ m) n s) ∧
+                      (∀ (g : ℂ × ℂ → ℂ) (A : ℝ),
+                          Review.hardy 2 g A →
+                            ∫⁻ (z : Bidisc.Angles.Bidisk), ENNReal.ofReal (‖g ↑z‖ ^ 2) ∂Quilt.diracFamily (2 ^ m) n s ≤
+                              ENNReal.ofReal (8608 * A ^ 2)) ∧
+                        ∃ U,
+                          IsOpen U ∧
+                            MeasureTheory.volume U ≤ ENNReal.ofReal (5 / (↑n + 4)) ∧
+                              (Quilt.diracFamily (2 ^ m) n s) {p | ↑p ∈ Bidisc.Merged.carlesonTent U} = 1
+'V34.dyadic_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bidisc.Merged.strip_limsup {n : ℕ} (hn : 0 < n) {δ : ℝ} (hd : 0 < δ) (hd' : δ < 1) :
+  Filter.limsup (fun N => MeasureTheory.volume.real (Bidisc.Angles.strips n N δ)) Filter.atTop ≤
+    (Real.log 2 + 1) / Real.log (2 / δ)
+'Bidisc.Merged.strip_limsup' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bidisc.Merged.boundary_square {n : ℕ} (hn : 0 < n) :
+  ∀ᶠ (N : ℕ) in Filter.atTop,
+    ∀ (f : Bidisc.Analytic.H2),
+      ∑ a ∈ Finset.Icc 1 n,
+          ∫ (x : Bidisc.Angles.Pair),
+            ‖Bidisc.Angles.K n (Bidisc.Angles.B n N (Bidisc.Angles.phase (x true)) (a - 1))
+                    (Bidisc.Angles.B n N (Bidisc.Angles.phase (x false)) (n - a)) *
+                  Bidisc.Merged.rectangularSum (N ^ a) (N ^ (n + 1 - a))
+                    (fun i j => inner (Bidisc.Analytic.basis i j) f) x‖ ^
+              2 ≤
+        2760 * ‖f‖ ^ 2
+'Bidisc.Merged.boundary_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quilt.selected_pack {L n m : ℕ} (hm : 0 < m) (H : Quilt.Gate (Fin (2 ^ m))) (h : Quilt.Inside L n 0) :
+  Quilt.packed m n (Quilt.chosen H L n)
+'Quilt.selected_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quilt.selected_union {N L : ℕ} [NeZero N] {n : ℕ} (G : Quilt.Gate (Fin N)) (h : Quilt.Inside L n 0) (j : Quilt.Pair)
+  (hj : Quilt.valid L j) (he : ∀ p ∈ Quilt.paths n, Quilt.Fits (Quilt.leaf n p) j) :
+  Quilt.area N j *
+      ↑{z ∈ Quilt.cells N j | ∃ p ∈ Quilt.paths n, Quilt.parent N (Quilt.leaf n p) j z ∈ Quilt.chosen G L n p}.card ≤
+    4 / (↑n + 4)
+'Quilt.selected_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bidisc.Sampling.tree_estimate (n D : ℕ) :
+  ∀ᶠ (N : ℕ) in Filter.atTop,
+    ∀ (hN : 0 < N) (P : Bidisc.General.Family (n + 1) D) (θ φ : ℝ) (hθ : θ ∈ Set.Icc (1 / 4) 2)
+      (hφ : φ ∈ Set.Icc (1 / 4) 2) (F : Bidisc.Analytic.H2),
+      ∑ ℓ ∈ Quilt.paths (n + 1),
+          ∫ (z : Bidisc.Angles.Pair),
+            (∏ v ∈ Bidisc.Weights.anc (n + 1) ℓ,
+                  P.p v (N ^ Quilt.x (n + 1) ↑v • z true - N ^ Quilt.y (n + 1) ↑v • z false)) ^
+                2 *
+              ‖Bidisc.Analytic.evalTwo F
+                    (Bidisc.Sampling.atShrink hN hθ hφ (Quilt.x (n + 1) ℓ) (Quilt.y (n + 1) ℓ) z)‖ ^
+                2 ≤
+        544 * ‖F‖ ^ 2
+'Bidisc.Sampling.tree_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Review.theorem_one :
+  ∃ ν G u,
+    MeasureTheory.IsProbabilityMeasure ν ∧
+      (DifferentiableOn ℂ G Review.D ∧
+          ∀ (p : ℝ),
+            0 < p →
+              p < 2 →
+                ∃ B,
+                  ∀ r ∈ Set.Ioo 0 1,
+                    ∫ (t : Review.Torus),
+                        ‖G (↑r * ↑(AddCircle.toCircle (t true)), ↑r * ↑(AddCircle.toCircle (t false)))‖ ^ p ≤
+                      B) ∧
+        (∀ (g : ℂ × ℂ → ℂ) (A : ℝ),
+            Review.hardy 2 g A → MeasureTheory.eLpNorm (fun z => g ↑z) 2 ν ≤ ENNReal.ofReal (√5532 * A)) ∧
+          (∀ (p : ℝ),
+              2 ≤ p →
+                (∃ B,
+                    B ≠ ⊤ ∧
+                      ∀ (g : ℂ × ℂ → ℂ),
+                        Review.unitBall p g → MeasureTheory.eLpNorm (fun z => g ↑z) (ENNReal.ofReal p) ν ≤ B) ∧
+                  ∀ (g : ℕ → ℂ × ℂ → ℂ),
+                    (∀ (n : ℕ), Review.unitBall p (g n)) →
+                      ∃ φ v,
+                        StrictMono φ ∧
+                          MeasureTheory.MemLp v (ENNReal.ofReal p) ν ∧
+                            Filter.Tendsto
+                              (fun n => MeasureTheory.eLpNorm (fun z => g (φ n) ↑z - v z) (ENNReal.ofReal p) ν)
+                              Filter.atTop (nhds 0)) ∧
+            (∀ (q : ℝ), 0 < q → ∫⁻ (z : Review.Disk2), ‖G ↑z‖ₑ ^ q ∂ν = ⊤) ∧
+              G ∉ Review.productSpace ∧
+                ((ContinuousOn u Review.D ∧
+                      (∀ (w : ℂ), ‖w‖ < 1 → Review.harmonic fun z => u (z, w)) ∧
+                        ∀ (z : ℂ), ‖z‖ < 1 → Review.harmonic fun w => u (z, w)) ∧
+                    ∀ (p : ℝ),
+                      0 < p →
+                        ∃ B,
+                          ∀ r ∈ Set.Ioo 0 1,
+                            ∫ (t : Review.Torus),
+                                ‖u (↑r * ↑(AddCircle.toCircle (t true)), ↑r * ↑(AddCircle.toCircle (t false)))‖ ^ p ≤
+                              B) ∧
+                  (∀ (q : ℝ), 0 < q → ∫⁻ (z : Review.Disk2), ‖u ↑z‖ₑ ^ q ∂ν = ⊤) ∧
+                    (∀ (C : ℝ),
+                        0 < C → ∃ V, IsOpen V ∧ ENNReal.ofReal C * MeasureTheory.volume V < ν (Review.tents V)) ∧
+                      Review.productSpace ⊆
+                          {F | (∃ M, Review.hardy 1 F M) ∧ MeasureTheory.Integrable (fun z => F ↑z) ν} ∧
+                        {F | (∃ M, Review.hardy 1 F M) ∧ MeasureTheory.Integrable (fun z => F ↑z) ν} ⊂
+                          {F | ∃ M, Review.hardy 1 F M}
+'Review.theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bidisc.Merged.nehari_strong :
+  ∃ b,
+    Bidisc.Merged.HankelBound b ∧ ¬∃ C, ∀ f ∈ Bidisc.Analytic.finitePoly, ‖inner b f‖ ≤ C * ‖Bidisc.Analytic.inject f‖
+'Bidisc.Merged.nehari_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bidisc.Merged.product_bmo_obstruction :
+  ∃ b,
+    Bidisc.Merged.HankelBound b ∧
+      Bidisc.Merged.NoAxes b ∧
+        ¬Bidisc.Merged.StrictSymbol b ∧ ¬Bidisc.Merged.ProductDecomposition b ∧ ¬Bidisc.Merged.MixedAnalyticBound b
+'Bidisc.Merged.product_bmo_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]

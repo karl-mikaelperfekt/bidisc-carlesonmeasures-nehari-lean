@@ -1,4 +1,4 @@
-# Carleson embeddings, weak factorisation and Hankel forms
+# Carleson embeddings, weak factorisation and Hankel forms in the bidisc
 
 **Adem Limani and Karl-Mikael Perfekt** · Lean 4.19.0 · Mathlib v4.19.0
 

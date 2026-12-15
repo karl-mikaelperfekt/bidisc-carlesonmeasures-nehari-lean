@@ -1,8 +1,8 @@
-# Carleson embeddings, weak factorisation and Hankel forms in the bidisc
+# Carleson embeddings, weak factorisation and Hankel forms in the bids
 
 **Adem Limani and Karl-Mikael Perfekt** · Lean 4.19.0 · Mathlib v4.19.0
 
-This project contains machine-checkable proofs of results on Hardy spaces of the bidisc. A single probability measure gives a bounded embedding of the analytic Hardy space $H^2$ into $L^2$ of the measure, while the corresponding embeddings for $H^1$ and harmonic $h^2$ fail. The same construction yields a function in $H^1$ outside the weak product of two copies of $H^2$.
+This project contains machine-checkable proofs of results on Hardy spaces of the bidisc. A measure is constructed that yields a bounded embedding of the analytic Hardy space $H^2$ into the $L^2$-space of the measure, while the corresponding embeddings for $H^1$ and the harmonic Hardy space $h^2$ fail. The same construction yields a function in $H^1$ outside the weak product of two copies of $H^2$, thus disproving the Nehari theorem for the bidisc.
 
 ## Read the statements
 
